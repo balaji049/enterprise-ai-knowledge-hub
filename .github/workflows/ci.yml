@@ -1,0 +1,70 @@
+name: Knowledge Hub checks
+on:
+  push:
+    branches: [main, improve/knowledge-hub-reliability]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        project: [client, server]
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ matrix.project }}/package-lock.json
+      - run: npm ci
+      - if: matrix.project == 'server'
+        run: npm test
+      - if: matrix.project == 'client'
+        run: |
+          npm test -- --watchAll=false --runInBand
+          npm run build
+        env:
+          CI: "true"
+          GENERATE_SOURCEMAP: "false"
+
+  retrieval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: python-ai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: python-ai/requirements.txt
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - run: python benchmark.py
+
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the stack and check a fresh database
+        run: |
+          export JWT_SECRET="$(openssl rand -hex 32)"
+          export DEMO_PASSWORD="$(openssl rand -hex 18)"
+          docker compose config --quiet
+          docker compose up --build -d --wait --wait-timeout 180
+          docker compose run --rm seed
+          curl --fail --retry 5 --retry-connrefused http://localhost:3000/employee/chat >/dev/null
+          curl --fail http://localhost:5000/api/health
+          docker compose down -v
