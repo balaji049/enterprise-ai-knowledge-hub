@@ -43,7 +43,7 @@ export default function ChatHeader({
           <div className={styles.meta}>
             {" "}
             <span className={styles.department}>
-              {department || "Information Technology"}
+              {department || "Department"}
             </span>
             <span className={styles.separator}>•</span>
             <span className={styles.status}>

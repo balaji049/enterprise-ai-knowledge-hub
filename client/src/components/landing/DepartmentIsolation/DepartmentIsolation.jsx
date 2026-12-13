@@ -38,8 +38,8 @@ const DEPARTMENTS = [
 const FEATURES = [
   "Role Based Access Control",
   "Department Isolation",
-  "Encrypted Knowledge Storage",
-  "Source Verified Answers",
+  "Document Metadata",
+  "Source References",
 ];
 
 export default function DepartmentIsolation() {
@@ -50,9 +50,9 @@ export default function DepartmentIsolation() {
         <FadeIn>
           <SectionHeader
             eyebrow="Department-Level Security"
-            title="Complete Department Isolation with Enterprise RBAC"
+            title="How department search works"
             description={
-              "Every employee only accesses information belonging to their assigned department. HR employees cannot retrieve IT documents, Finance cannot access Legal data, and every AI response is generated exclusively from department-authorized knowledge."
+              "The signed-in employee’s department determines which passages are eligible for retrieval."
             }
           />
         </FadeIn>
@@ -67,7 +67,7 @@ export default function DepartmentIsolation() {
           <GlassCard className={styles.heroCard}>
             <div className={styles.heroTop}>
               <div className={styles.liveStatus}>
-                <span className={styles.liveDot} /> Zero Cross-Department Access
+                <span className={styles.liveDot} /> Department filter
               </div>
 
               <div className={styles.secureBadge}>
@@ -80,9 +80,7 @@ export default function DepartmentIsolation() {
                 <h3>Secure AI Knowledge Isolation</h3>
 
                 <p>
-                  Each department maintains an independent knowledge space. Retrieval
-                  happens only inside the selected department before Gemini generates
-                  the final source-cited response.
+                  Documents in a shared collection carry a department tag. The retrieval service uses this tag to filter search results.
                 </p>
 
                 <div className={styles.featureGrid}>
@@ -139,7 +137,7 @@ export default function DepartmentIsolation() {
                   </div>
 
                   <div className={styles.databaseCard}>
-                    <Database size={16} /> Dedicated Vector DB
+                    <Database size={16} /> Department filter
                   </div>
                 </GlassCard>
               </motion.div>
@@ -195,7 +193,7 @@ export default function DepartmentIsolation() {
                     <ShieldCheck size={16} /> RBAC
                   </div>
                   <div className={styles.securityBadge}>
-                    <Lock size={16} /> Encryption
+                    <Lock size={16} /> Authentication
                   </div>
                   <div className={styles.securityBadge}>
                     <Database size={16} /> Vector DB
@@ -229,20 +227,20 @@ export default function DepartmentIsolation() {
           <div className={styles.infoGrid}>
             <motion.div className={styles.infoCard} whileHover={{ y: -8 }}>
               <Lock size={34} className={styles.infoIcon} />
-              <h4>Zero Data Leakage</h4>
-              <p>Cross-department retrieval is completely blocked by enterprise access rules.</p>
+              <h4>Department scope</h4>
+              <p>The API selects the department from the employee profile.</p>
             </motion.div>
 
             <motion.div className={styles.infoCard} whileHover={{ y: -8 }}>
               <ShieldCheck size={34} className={styles.infoIcon} />
-              <h4>Verified Responses</h4>
-              <p>Every answer is generated only from authorized documents with citations.</p>
+              <h4>Source references</h4>
+              <p>Review the document and page references returned with a response.</p>
             </motion.div>
 
             <motion.div className={styles.infoCard} whileHover={{ y: -8 }}>
               <Database size={34} className={styles.infoIcon} />
-              <h4>Isolated Storage</h4>
-              <p>Each department owns an independent vector database for maximum security.</p>
+              <h4>Shared vector index</h4>
+              <p>ChromaDB stores department metadata alongside each passage.</p>
             </motion.div>
           </div>
         </div>
@@ -257,13 +255,13 @@ export default function DepartmentIsolation() {
             transition={{ duration: 0.6 }}
           >
             <motion.div className={styles.metricCard} whileHover={{ y: -8 }}>
-              <span className={styles.metricValue}>100%</span>
+              <span className={styles.metricValue}>Tags</span>
               <span className={styles.metricLabel}>Department Isolation</span>
             </motion.div>
 
             <motion.div className={styles.metricCard} whileHover={{ y: -8 }}>
-              <span className={styles.metricValue}>256-bit</span>
-              <span className={styles.metricLabel}>AES Encryption</span>
+              <span className={styles.metricValue}>JWT</span>
+              <span className={styles.metricLabel}>Authentication</span>
             </motion.div>
 
             <motion.div className={styles.metricCard} whileHover={{ y: -8 }}>
@@ -272,8 +270,8 @@ export default function DepartmentIsolation() {
             </motion.div>
 
             <motion.div className={styles.metricCard} whileHover={{ y: -8 }}>
-              <span className={styles.metricValue}>99.99%</span>
-              <span className={styles.metricLabel}>Retrieval Accuracy</span>
+              <span className={styles.metricValue}>Top 5</span>
+              <span className={styles.metricLabel}>Passage search</span>
             </motion.div>
           </motion.div>
 
@@ -285,7 +283,7 @@ export default function DepartmentIsolation() {
             transition={{ delay: 0.25 }}
           >
             <div className={styles.activityHeader}>
-              <ShieldCheck size={20} /> Secure Retrieval Activity
+              <ShieldCheck size={20} /> Sample activity
             </div>
 
             <div className={styles.activityList}>
@@ -296,7 +294,7 @@ export default function DepartmentIsolation() {
                 <span className={styles.activityDot} /> Finance documents indexed successfully
               </div>
               <div className={styles.activityItem}>
-                <span className={styles.activityDot} /> IT vector database synchronized
+                <span className={styles.activityDot} /> IT documents indexed
               </div>
               <div className={styles.activityItem}>
                 <span className={styles.activityDot} /> Legal policies updated
@@ -342,13 +340,12 @@ export default function DepartmentIsolation() {
               <div>
                 <h3>Enterprise Department Isolation</h3>
                 <p>
-                  Every employee retrieves only department-authorized knowledge. Zero
-                  cross-department access. Zero data leakage.
+                  Every indexed passage carries a department, document name and page number.
                 </p>
               </div>
 
               <motion.div className={styles.systemStatus} animate={{ scale: [1, 1.08, 1] }} transition={{ repeat: Infinity, duration: 2 }}>
-                <span className={styles.systemDot} /> Security Active
+                <span className={styles.systemDot} /> Example workflow
               </motion.div>
             </div>
           </motion.div>

@@ -22,9 +22,9 @@ router.post(
 
             promptLength: req.body.question?.length || 0,
 
-            responseLength: body.data.answer?.length || 0,
+            responseLength: body.data?.answer?.length || 0,
 
-            citations: body.data.sources?.length || 0
+            citations: body.data?.sources?.length || 0
 
         })
 

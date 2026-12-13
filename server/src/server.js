@@ -1,44 +1,8 @@
-import dotenv from "dotenv";
-import express from "express";
-import path from "path";
-
-dotenv.config();
-
+import "dotenv/config";
 import app from "./app.js";
-
 import connectDB from "./config/mongodb.js";
 
-app.use(
-    "/uploads",
-    express.static(
-        path.join(process.cwd(), "src", "uploads")
-    )
-);
-
-/* =========================================
-   Database
-========================================= */
-
+if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET is required");
 await connectDB();
-
-/* =========================================
-   Server
-========================================= */
-
-const PORT = process.env.PORT || 5000;
-
-app.listen(
-
-    PORT,
-
-    () => {
-
-        console.log(
-
-            `Server running on port ${PORT}`
-
-        );
-
-    }
-
-);
+const port = process.env.PORT || 5000;
+app.listen(port, () => console.log("Server running on port " + port));

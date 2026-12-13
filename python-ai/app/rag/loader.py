@@ -1,77 +1,25 @@
 from pathlib import Path
+from threading import Lock
 
 import fitz
 from docx import Document
 
+# PyMuPDF must not process multiple files concurrently in the same process.
+_pdf_lock = Lock()
+
 
 class DocumentLoader:
-
     @staticmethod
-    def load_pdf(path: str):
-        document = fitz.open(path)
-
-        pages = []
-
-        print(f"\nLoading PDF: {path}")
-        print(f"Total Pages: {len(document)}")
-
-        for index, page in enumerate(document):
-
-            # Extract text from the page
-            text = page.get_text("text").strip()
-
-            print(f"\n========== PAGE {index + 1} ==========")
-            print(f"Characters Extracted: {len(text)}")
-
-            if text:
-                print(repr(text[:500]))
-            else:
-                print("⚠ No text extracted from this page.")
-
-            pages.append(
-                {
-                    "page": index + 1,
-                    "text": text
-                }
-            )
-
-        document.close()
-
-        return pages
-
-    @staticmethod
-    def load_docx(path: str):
-        document = Document(path)
-
-        paragraphs = [
-            paragraph.text.strip()
-            for paragraph in document.paragraphs
-            if paragraph.text.strip()
-        ]
-
-        text = "\n".join(paragraphs)
-
-        print(f"\nLoading DOCX: {path}")
-        print(f"Characters Extracted: {len(text)}")
-
-        return [
-            {
-                "page": 1,
-                "text": text
-            }
-        ]
-
-    @staticmethod
-    def load(path: str):
-
+    def load(path):
         extension = Path(path).suffix.lower()
-
         if extension == ".pdf":
-            return DocumentLoader.load_pdf(path)
-
+            with _pdf_lock, fitz.open(path) as document:
+                return [
+                    {"page": i, "text": page.get_text("text").strip()}
+                    for i, page in enumerate(document, 1)
+                ]
         if extension == ".docx":
-            return DocumentLoader.load_docx(path)
-
-        raise ValueError(
-            f"Unsupported file type: {extension}"
-        )
+            paragraphs = Document(path).paragraphs
+            text = "\n".join(p.text.strip() for p in paragraphs if p.text.strip())
+            return [{"page": 1, "text": text}]
+        raise ValueError("Unsupported file type")

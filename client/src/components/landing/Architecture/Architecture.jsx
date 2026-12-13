@@ -48,11 +48,11 @@ const LAYERS = [
     items: [
       "Authentication",
       "RBAC",
-      "OCR",
+      "Extract",
       "Chunking",
       "Embeddings",
       "Retriever",
-      "Gemini",
+      "Groq",
     ],
   },
   {
@@ -60,9 +60,9 @@ const LAYERS = [
     color: "#8B5CF6",
     items: [
       "MongoDB",
-      "Department DB",
+      "Department tags",
       "Vector DB",
-      "Cloud Storage",
+      "File storage",
     ],
   },
 ];
@@ -73,7 +73,7 @@ const LAYERS = [
 
 const CLUSTER = [
   {
-    title: "OCR",
+    title: "Extract",
     icon: ScanText,
     color: "#2563EB",
   },
@@ -98,7 +98,7 @@ const CLUSTER = [
     color: "#22C55E",
   },
   {
-    title: "Gemini",
+    title: "Groq",
     icon: Sparkles,
     color: "#F59E0B",
   },
@@ -131,7 +131,7 @@ const JOURNEY = [
   },
   {
     icon: BrainCircuit,
-    title: "Gemini",
+    title: "Groq",
   },
   {
     icon: FileCheck,
@@ -149,32 +149,32 @@ const STACK = [
   "Express",
   "MongoDB",
   "Gemini",
-  "Pinecone",
+  "ChromaDB",
   "Docker",
   "JWT",
-  "Redis",
-  "Cloud Storage",
+  "FastAPI",
+  "Groq",
 ];
 
 /* =====================================================
-   Live Metrics
+   Implementation
 ===================================================== */
 
 const METRICS = [
   {
-    value: "250K+",
-    label: "Indexed Documents",
+    value: "PDF / DOCX",
+    label: "Document types",
   },
   {
-    value: "99.99%",
-    label: "Availability",
+    value: "Cosine",
+    label: "Similarity metric",
   },
   {
-    value: "8 ms",
-    label: "Vector Retrieval",
+    value: "5",
+    label: "Results per search",
   },
   {
-    value: "100%",
+    value: "RBAC",
     label: "Department Isolation",
   },
 ];
@@ -183,7 +183,7 @@ const METRICS = [
    Component
 ===================================================== */
 
-export default function Architecture() {
+export default function Architecture({ onGrantAccess }) {
   return (
     <section
       id="architecture"
@@ -198,7 +198,7 @@ export default function Architecture() {
           Every employee request travels through a secure
           enterprise pipeline—from authentication and
           department isolation to vector retrieval and
-          Gemini reasoning—before producing a
+          answer generation on Groq—before producing a
           source-cited response.
           "
         />
@@ -489,9 +489,9 @@ export default function Architecture() {
       "JWT Authentication",
       "Role-Based Access Control",
       "Department Isolation",
-      "AES-256 Encryption",
+      "Password Hashing",
       "Audit Logging",
-      "Source Verification",
+      "Source References",
     ].map((item) => (
 
       <div
@@ -628,33 +628,25 @@ export default function Architecture() {
 
   <h2>
 
-    Ready to Deploy Enterprise AI?
+    Explore the workspace
 
   </h2>
 
   <p>
 
-    Secure knowledge retrieval,
-    department isolation,
-    enterprise scalability,
-    and source-cited AI—
-    all in one platform.
+    Choose your role and department to sign in.
 
   </p>
 
   <div className={styles.ctaActions}>
 
-    <button className={styles.primaryButton}>
+    <button className={styles.primaryButton} onClick={onGrantAccess}>
 
       Launch Workspace
 
     </button>
 
-    <button className={styles.secondaryButton}>
 
-      Schedule Demo
-
-    </button>
 
   </div>
 

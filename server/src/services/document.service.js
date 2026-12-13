@@ -1,244 +1,58 @@
-import analyticsEvents from "../analytics/analytics.events.js";
-import { ANALYTICS_EVENT_TYPES } from "../analytics/analytics.constants.js";
+import { rm } from "node:fs/promises";
 import Document from "../models/Document.js";
+import ApiError from "../utils/ApiError.js";
 import * as pythonService from "./python.service.js";
 import { logActivity } from "./activityLogger.service.js";
 
-export const uploadAndIndexDocument = async (
-
-    data,
-
-    department,
-
-    user
-
-) => {
-
-    const document = await Document.create({
-
-        ...data,
-
-        status: "Processing"
-
-    });
-
-    await analyticsEvents.log({
-
-        employee: user._id,
-
-        department: user.department,
-
-        type: ANALYTICS_EVENT_TYPES.DOCUMENT_UPLOAD,
-
-        resourceId: document._id,
-
-        resourceType: "Document"
-
-    });
-
+export async function uploadAndIndexDocument(data, user) {
+    const doc = await Document.create({ ...data, status: "Processing" });
+    const event = {
+        module: "Documents", action: "Upload", target: doc.name,
+        performedBy: user._id, department: user.department._id
+    };
+    let result;
     try {
-
-        await pythonService.indexDocument({
-
-            document_id: document._id.toString(),
-
-            document_name: document.originalName,
-
-            department: department.code,
-
-            file_path: document.filePath
-
+        result = await pythonService.indexDocument({
+            document_id: String(doc._id), document_name: doc.originalName,
+            department: user.department.code, file_path: doc.filePath
         });
-
-        document.status = "Indexed";
-
-        document.processing = {
-
-            textExtracted: true,
-
-            chunked: true,
-
-            embedded: true,
-
-            indexed: true
-
-        };
-
-        document.lastIndexedAt = new Date();
-
-        await document.save();
-
+    } catch (error) {
+        doc.status = "Failed";
+        await doc.save();
+        await logActivity({ ...event, details: "Document indexing failed", status: "Failed" });
+        throw error;
     }
+    doc.status = "Indexed";
+    doc.chunkCount = result.chunks;
+    doc.processing = { textExtracted: true, chunked: true, embedded: true, indexed: true };
+    doc.lastIndexedAt = new Date();
+    await doc.save();
+    await logActivity({ ...event, details: "Document indexed" });
+    return doc;
+}
 
-    catch (error) {
+export const getDocuments = department =>
+    Document.find({ department }).populate("department").populate("uploadedBy", "fullName");
 
-        console.error("Python Indexing Failed");
+export async function getDocument(id, department) {
+    const doc = await Document.findOne({ _id: id, department })
+        .populate("department", "name").populate("uploadedBy", "fullName");
+    if (!doc) throw new ApiError(404, "Document not found");
+    return doc;
+}
 
-        console.error(error.message);
-
-        document.status = "Failed";
-
-        await document.save();
-
-    }
-
+export async function deleteDocument(id, user) {
+    const department = user.department._id;
+    const doc = await getDocument(id, department);
+    // Keep the metadata for retry if the index is unavailable.
+    await pythonService.removeDocument(String(doc._id), user.department.code);
+    await rm(doc.filePath, { force: true });
+    await Document.deleteOne({ _id: id, department });
     await logActivity({
-
-        module: "Documents",
-
-        action: "Upload",
-
-        target: document.name,
-
-        details: `Document "${document.originalName}" uploaded successfully`,
-
-        performedBy: user._id,
-
-        department: user.department._id,
-
-        status: document.status === "Failed"
-            ? "Failed"
-            : "Success"
-
+        module: "Documents", action: "Delete", target: doc.name,
+        details: "Document deleted", performedBy: user._id, department
     });
-
-    return await Document.findById(document._id)
-
-        .populate("department")
-
-        .populate("uploadedBy", "fullName");
-
-};
-
-export const getDocuments = async (departmentId) => {
-    return await Document
-        .find({
-            department: departmentId
-        })
-        .populate(
-            "department"
-        )
-        .populate(
-            "uploadedBy",
-            "fullName"
-        );
-};
-
-export const getDocument = async (
-
-    id,
-
-    departmentId
-
-) => {
-
-    const query = departmentId
-
-        ? Document.findOne({
-
-            _id: id,
-
-            department: departmentId
-
-        })
-
-        : Document.findById(id);
-
-    return await query
-
-        .select(
-
-            "_id name fileName filePath fileSize mimeType status uploadedBy createdAt department"
-
-        )
-
-        .populate(
-
-            "department",
-
-            "name"
-
-        )
-
-        .populate(
-
-            "uploadedBy",
-
-            "fullName"
-
-        );
-
-};
-
-export const createDocument = async (data) => {
-
-    return await Document.create(data);
-
-};
-
-export const updateDocument = async (
-
-    id,
-
-    data
-
-) => {
-
-    return await Document.findByIdAndUpdate(
-
-        id,
-
-        data,
-
-        {
-
-            new: true,
-
-            runValidators: true
-
-        }
-
-    );
-
-};
-
-export const deleteDocument = async (
-
-    id,
-
-    user
-
-) => {
-
-    const document = await Document.findByIdAndDelete(id);
-
-    if (!document) {
-
-        return null;
-
-    }
-
-    await logActivity({
-
-        module: "Documents",
-
-        action: "Delete",
-
-        target: document.name,
-
-        details: `Document "${document.originalName}" deleted`,
-
-        performedBy: user._id,
-
-        department: user.department._id,
-
-        status: "Success"
-
-    });
-
-    return document;
-
-};
+}
 
 export const getDocumentStats = async (departmentId) => {
 

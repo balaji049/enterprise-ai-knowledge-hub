@@ -134,7 +134,7 @@ export default function RecentDocuments({
 
                                             doc.department ||
 
-                                            "Information Technology"
+                                            "Department"
 
                                         }
 

@@ -10,7 +10,7 @@ import {
 
 import styles from "./ChatHeader.module.css";
 
-export default function ChatHeader() {
+export default function ChatHeader({ department }) {
 
     return (
 
@@ -34,7 +34,7 @@ export default function ChatHeader() {
 
                     <p>
 
-                        Ask questions about your department knowledge.
+                        Search your department’s documents.
 
                     </p>
 
@@ -48,7 +48,7 @@ export default function ChatHeader() {
 
                     <ShieldCheck size={16} />
 
-                    Information Technology
+                    {department?.name || department?.code || "Your department"}
 
                 </div>
 

@@ -9,7 +9,7 @@ import analyticsRoutes from "./analytics.routes.js";
 import pipelineRoutes from "./pipeline.routes.js";
 import logsRoutes from "./logs.routes.js";
 import employeeDashboardRoutes from "./employeeDashboard.routes.js";
-//import analyticsRoutes from "./analytics/analytics.routes.js";
+
 
 
 const router = Router();
@@ -36,13 +36,7 @@ router.use(
 
 );
 
-router.use(
 
-    "/api/analytics",
-
-    analyticsRoutes
-
-);
 
 router.use(
 

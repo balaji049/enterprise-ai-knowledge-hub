@@ -14,7 +14,7 @@ import styles from "./EmptyState.module.css";
 
 export default function EmptyState({
 
-    department = "Information Technology",
+    department = "Department",
 
     onPromptSelect
 

@@ -1,3 +1,4 @@
+import useDocumentPreview from "../../../hooks/useDocumentPreview";
 import { useEffect, useMemo, useState } from "react";
 
 import DocumentsHome from "../../../components/admin/documents/DocumentsHome/DocumentsHome";
@@ -27,7 +28,7 @@ export default function Documents() {
 
     });
 
-    const [selectedDocument, setSelectedDocument] = useState(null);
+    const [selectedDocument, setSelectedDocument] = useDocumentPreview();
 
     const [showModal, setShowModal] = useState(false);
 
@@ -65,7 +66,7 @@ export default function Documents() {
 
         } catch (error) {
 
-            console.error(error);
+            window.alert(error.response?.data?.message || "Document request failed");
 
         } finally {
 
@@ -101,7 +102,7 @@ export default function Documents() {
 
             .then(setSelectedDocument)
 
-            .catch(error => console.error(error));
+            .catch(() => window.alert("Could not open this document."));
 
     };
 
@@ -111,54 +112,7 @@ export default function Documents() {
 
     };
 
-    const handleDownload = (selectedDocument) => {
-
-        const downloadUrl = selectedDocument.fileUrl;
-
-        if (downloadUrl) {
-
-            const link = window.document.createElement("a");
-
-            const fileName = selectedDocument.originalName || selectedDocument.name || "document";
-
-            fetch(downloadUrl)
-                .then(response => {
-
-                    if (!response.ok) {
-
-                        throw new Error("Failed to download file");
-
-                    }
-
-                    return response.blob();
-
-                })
-                .then(blob => {
-
-                    const objectUrl = window.URL.createObjectURL(blob);
-
-                    link.href = objectUrl;
-
-                    link.download = fileName;
-
-                    document.body.appendChild(link);
-
-                    link.click();
-
-                    link.remove();
-
-                    window.URL.revokeObjectURL(objectUrl);
-
-                })
-                .catch(error => {
-
-                    console.error(error);
-
-                });
-
-        }
-
-    };
+    const handleDownload = documentService.downloadDocument;
 
     const handleDelete = async (document) => {
 
@@ -174,7 +128,7 @@ export default function Documents() {
 
         } catch (error) {
 
-            console.error(error);
+            window.alert(error.response?.data?.message || "Document request failed");
 
         }
 
@@ -184,7 +138,7 @@ export default function Documents() {
 
         try {
 
-            console.log("Uploading...", document);
+
 
             await documentService.uploadDocument(document);
 
@@ -194,8 +148,8 @@ export default function Documents() {
 
         } catch (error) {
 
-            console.error(error);
 
+            await loadDocuments();
             alert(
 
                 error.response?.data?.message ||

@@ -1,23 +1,8 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ChatRequest(BaseModel):
-
+    model_config = ConfigDict(str_strip_whitespace=True)
     conversationId: str | None = None
-
-    question: str
-
-    department: str
-
-    
-
-
-class IndexRequest(BaseModel):
-
-    document_id: str
-
-    document_name: str
-
-    department: str
-
-    file_path: str
+    question: str = Field(min_length=1, max_length=4000)
+    department: str = Field(min_length=1, max_length=80)

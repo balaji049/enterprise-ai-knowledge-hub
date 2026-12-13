@@ -44,12 +44,6 @@ export const uploadDocument = async document => {
 
     );
 
-    for (const pair of formData.entries()) {
-
-        console.log(pair[0], pair[1]);
-
-    }
-
     const response = await api.uploadDocument(
 
         formData
@@ -65,3 +59,25 @@ export const deleteDocument = async id => {
     await api.deleteDocument(id);
 
 };
+
+export async function preparePreview(item) {
+    const isPdf = item.mimeType === "application/pdf" || item.fileType === "PDF";
+    if (!isPdf) return item;
+    const { data } = await api.fetchDocumentFile(item._id, true);
+    return { ...item, fileUrl: URL.createObjectURL(data) };
+}
+
+export async function downloadDocument(item) {
+    try {
+        const { data } = await api.fetchDocumentFile(item._id);
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(data);
+        link.download = item.originalName || item.fileName || item.name || "document";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    } catch {
+        window.alert("Unable to download this file. Try again.");
+    }
+}

@@ -26,7 +26,6 @@ export default function Dashboard() {
 
         const data = await dashboardService.getDashboard();
 
-        console.log(JSON.stringify(data, null, 2));
 
         setDashboard(data);
 

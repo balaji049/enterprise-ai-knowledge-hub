@@ -34,5 +34,7 @@ class VectorStore:
             where={"department": department},
         )
 
-    def delete_document(self, document_id):
-        self.collection.delete(where={"document_id": document_id})
+    def delete_document(self, document_id, department):
+        self.collection.delete(where={
+            "$and": [{"document_id": document_id}, {"department": department}]
+        })

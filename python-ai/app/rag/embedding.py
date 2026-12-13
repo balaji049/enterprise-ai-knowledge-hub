@@ -1,3 +1,4 @@
+from functools import cache
 from google import genai
 
 from app.core.config import GEMINI_API_KEY
@@ -5,14 +6,18 @@ from app.core.config import GEMINI_API_KEY
 
 class EmbeddingModel:
 
-    client = genai.Client(api_key=GEMINI_API_KEY)
+    @staticmethod
+    @cache
+    def client():
+        return genai.Client(api_key=GEMINI_API_KEY)
+
 
     MODEL = "gemini-embedding-001"
 
     @classmethod
     def encode(cls, text):
 
-        response = cls.client.models.embed_content(
+        response = cls.client().models.embed_content(
             model=cls.MODEL,
             contents=text,
             config={
@@ -29,7 +34,7 @@ class EmbeddingModel:
 
         for text in texts:
 
-            response = cls.client.models.embed_content(
+            response = cls.client().models.embed_content(
                 model=cls.MODEL,
                 contents=text,
                 config={

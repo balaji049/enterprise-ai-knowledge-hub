@@ -47,18 +47,24 @@ export default function Login({ role, department, onBack, onLogin }) {
 
   const [remember, setRemember] = useState(false);
 
+  const [pending, setPending] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (pending) return;
+    setErrorMessage("");
     if (!employeeId.trim() || !password.trim()) {
-      alert("Please enter Employee ID and Password.");
+      setErrorMessage("Please enter Employee ID and Password.");
 
       return;
     }
 
+    setPending(true);
     try {
       const response = await login({
-        employeeId,
+        employeeId: employeeId.trim(),
         password,
         role,
         department,
@@ -71,10 +77,12 @@ export default function Login({ role, department, onBack, onLogin }) {
       );
       onLogin(data.user);
     } catch (error) {
-      alert(
+      setErrorMessage(
         error.response?.data?.message ||
         "Login Failed"
       );
+    } finally {
+      setPending(false);
     }
   };
 
@@ -173,6 +181,7 @@ export default function Login({ role, department, onBack, onLogin }) {
             {/* Continue Button */}
             {/* ===================== */}
 
+            {errorMessage && <p role="alert">{errorMessage}</p>}
             <motion.button
               variants={item}
               whileHover={{
@@ -181,10 +190,11 @@ export default function Login({ role, department, onBack, onLogin }) {
               whileTap={{
                 scale: 0.98,
               }}
+              disabled={pending}
               type="submit"
               className={styles.submitButton}
             >
-              Continue
+              {pending ? "Signing in…" : "Continue"}
               <ArrowRight size={18} />
             </motion.button>
           </form>

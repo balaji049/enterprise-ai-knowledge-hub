@@ -102,7 +102,6 @@ export const createEmployee = asyncHandler(
 
     ) => {
 
-        console.log(req.body);
 
         const employee =
     await employeeService.createEmployee(

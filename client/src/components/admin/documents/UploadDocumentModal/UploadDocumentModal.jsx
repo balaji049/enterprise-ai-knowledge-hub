@@ -22,6 +22,7 @@ export default function UploadDocumentModal({
 
 }) {
 
+    const [saving, setSaving] = useState(false);
     const [form, setForm] = useState(emptyDocument);
 
     useEffect(() => {
@@ -78,11 +79,21 @@ export default function UploadDocumentModal({
 
     };
 
-    const handleSubmit = (event) => {
+    const handleSubmit = async (event) => {
 
         event.preventDefault();
 
-        onSave?.(form);
+        if (saving || !form.file || !form.name.trim()) return;
+        if (form.file.size > 20 * 1024 * 1024) {
+            window.alert("Choose a file up to 20 MB.");
+            return;
+        }
+        setSaving(true);
+        try {
+            await onSave(form);
+        } finally {
+            setSaving(false);
+        }
 
     };
 
@@ -158,7 +169,7 @@ export default function UploadDocumentModal({
 
                                     :
 
-                                    "Choose PDF / DOC / DOCX"
+                                    "Choose PDF or DOCX (up to 20 MB)"
 
                             }
 
@@ -168,7 +179,7 @@ export default function UploadDocumentModal({
 
                             type="file"
 
-                            accept=".pdf,.doc,.docx"
+                            accept=".pdf,.docx"
 
                             hidden
 
@@ -197,12 +208,13 @@ export default function UploadDocumentModal({
                         <button
 
                             type="submit"
+                            disabled={saving || !form.file || !form.name.trim()}
 
                             className={styles.upload}
 
                         >
 
-                            Upload
+                            {saving ? "Indexing…" : "Upload"}
 
                         </button>
 

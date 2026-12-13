@@ -10,7 +10,8 @@ export default function ConversationSidebar({
 
     onSelect,
 
-    onNewConversation
+    onNewConversation,
+    disabled = false
 
 }) {
 
@@ -18,7 +19,7 @@ export default function ConversationSidebar({
 
         <aside className={styles.sidebar}>
 
-            <button
+            <button disabled={disabled}
 
                 className={styles.newButton}
 
@@ -38,7 +39,7 @@ export default function ConversationSidebar({
 
                     conversations.map(conversation=>(
 
-                        <button
+                        <button disabled={disabled}
 
                             key={conversation._id}
 
