@@ -1,3 +1,5 @@
+import { downloadDocument } from "../../../services/document.service";
+import useDocumentPreview from "../../../hooks/useDocumentPreview";
 import { useEffect, useMemo, useState } from "react";
 
 import KnowledgeHome from "../../../components/knowledge/KnowledgeHome";
@@ -10,7 +12,7 @@ export default function KnowledgeBase() {
     const [documents, setDocuments] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    const [selectedDocument, setSelectedDocument] = useState(null);
+    const [selectedDocument, setSelectedDocument] = useDocumentPreview();
 
     const [search, setSearch] = useState("");
     const [category, setCategory] = useState("");
@@ -49,8 +51,7 @@ export default function KnowledgeBase() {
                         ?.pop()
                         ?.toUpperCase() || "FILE",
 
-                uploadedBy:
-                    document.uploadedBy?.fullName,
+                uploadedBy: document.uploadedBy,
 
                 updatedAt:
                     new Date(document.updatedAt)
@@ -62,7 +63,7 @@ export default function KnowledgeBase() {
 
                 status: document.status,
 
-                fileUrl: document.fileUrl,
+
 
                 downloads: 0,
 
@@ -190,7 +191,7 @@ export default function KnowledgeBase() {
 
     const handleDownload = document => {
 
-        window.open(document.fileUrl, "_blank");
+        return downloadDocument(document);
 
     };
 

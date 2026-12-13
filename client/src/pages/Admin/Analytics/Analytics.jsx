@@ -25,8 +25,6 @@ export default function Analytics() {
 
             const response = await analyticsApi.getEmployeeAnalytics();
 
-            console.log("Analytics API:", response.data);
-            console.log("Search Insights:", response.data.data.searchInsights);
 
             setAnalytics(response.data.data);
 

@@ -1,75 +1,28 @@
-# Python
-.venv/
-__pycache__/
-*.pyc
-*.pyo
-.env
-
-# ChromaDB
-vector_db/
-
-# Logs
-*.log
-
-# Node
-node_modules/
-
-# Build
-dist/
-build/
-
-# VS Code
-.vscode/
-python-ai/venv/
-python-ai/.venv/
-python-ai/vector_db/
-
-node_modules/
-.env
-__pycache__/
-*.pyc
-# OS
-.DS_Store
-Thumbs.db
-python-ai/vectordb/
-# Environment variables
+# Environment and local dependencies
 .env
 .env.*
 !.env.example
-
-# Node
 node_modules/
-npm-debug.log*
-
-# Python
 .venv/
 venv/
 __pycache__/
-*.pyc
-
-# Python cache / ML
+*.py[cod]
 .pytest_cache/
 *.egg-info/
 
-# Uploaded documents
+# Uploaded files and indexes
 server/src/uploads/
-
-# Vector database
+vector_db/
+python-ai/vectordb/
 python-ai/chroma/
 chroma_db/
 *.chroma/
 
-# Logs
+# Output and editor state
 *.log
-
-# OS
+dist/
+build/
 .DS_Store
 Thumbs.db
-
-# Build
-client/build/
-client/dist/
-
-# IDE
 .vscode/
 .idea/

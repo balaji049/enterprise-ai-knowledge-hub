@@ -4,7 +4,7 @@ import ActivityLog from "../models/ActivityLog.js";
 
 export const getEmployeeDashboard = async (user) => {
 
-    const departmentId = user.department;
+    const departmentId = user.department._id;
 
     const [
         documents,
@@ -25,7 +25,7 @@ export const getEmployeeDashboard = async (user) => {
         }),
 
         Conversation.countDocuments({
-            createdBy: user._id
+            employee: user._id, department: departmentId
         }),
 
         Document.find({
@@ -39,7 +39,7 @@ export const getEmployeeDashboard = async (user) => {
             .limit(5),
 
         Conversation.find({
-            createdBy: user._id
+            employee: user._id, department: departmentId
         })
             .sort({
                 updatedAt: -1

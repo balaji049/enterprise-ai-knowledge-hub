@@ -25,9 +25,9 @@ const FEATURES = [
   },
   {
     icon: BrainCircuit,
-    title: "Gemini Powered AI",
+    title: "Grounded answers",
     description:
-      "Generate accurate, context-aware answers using Retrieval Augmented Generation.",
+      "Combine Gemini embeddings with answer generation on Groq.",
     color: "#8B5CF6",
   },
   {
@@ -41,14 +41,14 @@ const FEATURES = [
     icon: Lock,
     title: "Enterprise Security",
     description:
-      "Department isolation prevents cross-department information leakage.",
+      "Limit searches using the signed-in employee’s department.",
     color: "#F59E0B",
   },
   {
     icon: FileSearch,
     title: "Source Citations",
     description:
-      "Every response includes references to the original enterprise documents.",
+      "Inspect retrieved pages and compare the answer with the original text.",
     color: "#06B6D4",
   },
   {
@@ -67,9 +67,9 @@ const FEATURES = [
   },
   {
     icon: Cloud,
-    title: "Scalable Architecture",
+    title: "Separate services",
     description:
-      "Designed for enterprise deployments with cloud-native infrastructure.",
+      "Node.js handles accounts and documents. FastAPI manages indexing and retrieval.",
     color: "#0EA5E9",
   },
 ];

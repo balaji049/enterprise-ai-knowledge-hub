@@ -134,7 +134,7 @@ export default function RecentChats({
 
                                             chat.department ||
 
-                                            "Information Technology"
+                                            "Department"
 
                                         }
 

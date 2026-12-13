@@ -26,13 +26,13 @@ const PIPELINE = [
   {
     id: 1,
     title: "Documents",
-    subtitle: "PDF • DOCX • PPT • XLS",
+    subtitle: "PDF • DOCX",
     icon: FileText,
     color: "#2563EB",
   },
   {
     id: 2,
-    title: "OCR",
+    title: "Extract",
     subtitle: "Extract Content",
     icon: ScanSearch,
     color: "#0EA5E9",
@@ -40,14 +40,14 @@ const PIPELINE = [
   {
     id: 3,
     title: "Chunking",
-    subtitle: "Semantic Split",
+    subtitle: "Overlapping text",
     icon: Scissors,
     color: "#06B6D4",
   },
   {
     id: 4,
     title: "Embeddings",
-    subtitle: "Vector Encoding",
+    subtitle: "Gemini embeddings",
     icon: BrainCircuit,
     color: "#14B8A6",
   },
@@ -67,7 +67,7 @@ const PIPELINE = [
   },
   {
     id: 7,
-    title: "Gemini",
+    title: "Groq",
     subtitle: "LLM Reasoning",
     icon: Sparkles,
     color: "#8B5CF6",
@@ -83,20 +83,20 @@ const PIPELINE = [
 
 const STATS = [
   {
-    label: "Documents Indexed",
-    value: "50K+",
+    label: "File types",
+    value: "PDF / DOCX",
   },
   {
-    label: "Vector Search",
-    value: "<10ms",
+    label: "Chunk length",
+    value: "1,200 chars",
   },
   {
-    label: "Answer Accuracy",
-    value: "99.8%",
+    label: "Chunk overlap",
+    value: "200 chars",
   },
   {
-    label: "Departments",
-    value: "8+",
+    label: "Top results",
+    value: "5",
   },
 ];
 
@@ -121,7 +121,7 @@ export default function RagPipeline() {
     Every document uploaded into the Enterprise AI Knowledge Hub
     passes through a secure Retrieval Augmented Generation pipeline.
     Documents are extracted, chunked, embedded into a vector database,
-    retrieved intelligently and finally used by Gemini to generate
+    retrieved by department and passed to Groq to generate
     secure department-specific answers with source citations."
   />
 
@@ -139,7 +139,7 @@ export default function RagPipeline() {
 
           <span className={styles.liveDot}></span>
 
-          Live Processing Pipeline
+          Example workflow
 
         </div>
 
@@ -147,7 +147,7 @@ export default function RagPipeline() {
 
           <Sparkles size={18} />
 
-          AI Active
+          Illustration
 
         </div>
 
@@ -423,13 +423,13 @@ delay:1,
 
         <Sparkles size={20} />
 
-        AI Generated Response
+        Example answer
 
       </div>
 
       <div className={styles.secureBadge}>
 
-        RBAC Verified
+        HR example
 
       </div>
 
@@ -452,9 +452,7 @@ delay:1,
       Employees are entitled to
       annual leave according to the
       HR Leave Policy 2026.
-      Every answer is generated only
-      from authorized department
-      documents.
+      Review the listed pages to check the answer.
 
     </div>
 
@@ -578,7 +576,7 @@ delay:1,
       className={styles.timelineDot}
     />
 
-    Gemini Processing
+    Groq Processing
 
   </div>
 
@@ -629,7 +627,7 @@ delay:1,
 
       <Database size={20} />
 
-      Live Vector Database
+      Vector search setup
 
     </div>
 
@@ -637,9 +635,9 @@ delay:1,
 
       <div className={styles.analyticsItem}>
 
-        <span>Indexed Documents</span>
+        <span>Vector store</span>
 
-        <strong>52,184</strong>
+        <strong>ChromaDB</strong>
 
       </div>
 
@@ -647,7 +645,7 @@ delay:1,
 
         <span>Embeddings</span>
 
-        <strong>1.82M</strong>
+        <strong>Gemini</strong>
 
       </div>
 
@@ -655,15 +653,15 @@ delay:1,
 
         <span>Similarity Search</span>
 
-        <strong>8 ms</strong>
+        <strong>Cosine</strong>
 
       </div>
 
       <div className={styles.analyticsItem}>
 
-        <span>AI Accuracy</span>
+        <span>Filter</span>
 
-        <strong>99.8%</strong>
+        <strong>Department</strong>
 
       </div>
 
@@ -695,7 +693,7 @@ delay:1,
 
     <div className={styles.activityHeader}>
 
-      Recent Pipeline Activity
+      Sample indexing activity
 
     </div>
 
@@ -824,7 +822,7 @@ delay:1,
       <p>
 
         Secure • Department Isolated •
-        Source Cited • Enterprise Ready
+        Search • Read • Verify
 
       </p>
 
@@ -854,7 +852,7 @@ delay:1,
         className={styles.footerDot}
       />
 
-      System Healthy
+      Example workflow
 
     </motion.div>
 

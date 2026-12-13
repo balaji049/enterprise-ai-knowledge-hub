@@ -12,7 +12,7 @@ import {
 
 import styles from "./EmptyState.module.css";
 
-export default function EmptyState() {
+export default function EmptyState({ department }) {
 
     return (
 
@@ -34,7 +34,7 @@ export default function EmptyState() {
 
                 Ask questions about your department documents.
 
-                Answers are generated only from your organization's knowledge base.
+                Check the retrieved pages alongside the answer.
 
             </p>
 
@@ -46,7 +46,7 @@ export default function EmptyState() {
 
                     <span>
 
-                        Ask IT policies
+                        Ask about {department?.code || department?.name || "department"} policies
 
                     </span>
 

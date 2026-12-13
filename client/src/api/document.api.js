@@ -60,3 +60,8 @@ export const uploadDocument = formData =>
 export const deleteDocument = id =>
 
     API.delete(`/documents/${id}`);
+
+export const fetchDocumentFile = (id, preview = false) =>
+    API.get("/documents/" + id + "/download", {
+        responseType: "blob", params: preview ? { preview: true } : {}
+    });

@@ -9,7 +9,7 @@ export default function ChatMessages({ messages, loading }) {
     const bottomRef = useRef(null);
 
     useEffect(() => {
-        bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+        bottomRef.current?.scrollIntoView?.({ behavior: "smooth" });
     }, [messages, loading]);
 
     return (

@@ -95,15 +95,6 @@ class ChatService:
 
         )
 
-        print("\n========== RETRIEVED ==========")
-        for i, doc in enumerate(results, 1):
-            print(f"\nChunk {i}")
-            print("Document:", doc["document"])
-            print("Page:", doc["page"])
-            print("Score:", doc["score"])
-            print("Text:")
-            print(doc["text"][:1000])
-
         prompt = PromptBuilder.build(
 
             question,
@@ -114,7 +105,7 @@ class ChatService:
 
         generation_start = time.perf_counter()
 
-        answer = self.grok.generate(
+        answer, usage = self.grok.generate(
 
             prompt
 
@@ -142,7 +133,7 @@ class ChatService:
 
         )
 
-        usage = getattr(self.grok, "last_usage", {})
+
 
         parsed["metrics"] = {
 
@@ -165,4 +156,3 @@ class ChatService:
         }
 
         return parsed
-    

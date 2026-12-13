@@ -1,43 +1,46 @@
-from fastapi import APIRouter, UploadFile, File, Form
-import os
 import shutil
-import tempfile
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-from app.services.indexing import IndexingService
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+
+from app.services.indexing import IndexingService, InvalidDocument
 
 router = APIRouter()
 service = IndexingService()
 
 
 @router.post("/documents/index")
-async def index_document(
+def index_document(
     document_id: str = Form(...),
     document_name: str = Form(...),
     department: str = Form(...),
     file: UploadFile = File(...),
 ):
     metadata = {
-        "document_id": document_id,
-        "document_name": document_name,
-        "department": department,
+        "document_id": document_id.strip(),
+        "document_name": document_name.strip(),
+        "department": department.strip(),
     }
+    suffix = Path(file.filename or "").suffix.lower()
+    if suffix not in {".pdf", ".docx"} or not all(metadata.values()):
+        raise HTTPException(422, "Expected a PDF or DOCX and complete metadata")
+    with TemporaryDirectory() as work:
+        path = Path(work) / ("source" + suffix)
+        with path.open("wb") as output:
+            shutil.copyfileobj(file.file, output)
+        try:
+            return service.index_document(metadata, path)
+        except InvalidDocument as exc:
+            raise HTTPException(422, "No readable text in this document") from exc
+        except Exception as exc:
+            raise HTTPException(502, "Unable to index this document") from exc
 
-    print("=" * 50)
-    print("DOCUMENT INDEXING REQUEST")
-    print(metadata)
-    print("Received file:", file.filename)
-    print("=" * 50)
 
-    suffix = os.path.splitext(file.filename)[1]
-    temp_file = tempfile.NamedTemporaryFile(delete=False, suffix=suffix)
-    temp_file_path = temp_file.name
-
+@router.delete("/documents/{document_id}")
+def remove_document(document_id: str, department: str):
     try:
-        with temp_file:
-            shutil.copyfileobj(file.file, temp_file)
-
-        result = service.index_document(metadata, temp_file_path)
-        return result
-    finally:
-        if os.path.exists(temp_file_path):
-            os.remove(temp_file_path)
+        service.vectorstore.delete_document(document_id, department)
+    except Exception as exc:
+        raise HTTPException(502, "Unable to remove document passages") from exc
+    return {"success": True}

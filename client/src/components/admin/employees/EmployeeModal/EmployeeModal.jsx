@@ -13,6 +13,7 @@ const user = JSON.parse(
 const emptyEmployee = {
 
     employeeId: "",
+    password: "",
 
     name: "",
 
@@ -191,6 +192,12 @@ export default function EmployeeModal({
                         onChange={handleChange}
 
                     />
+
+                    {!employee && <input
+                        name="password" type="password" autoComplete="new-password"
+                        placeholder="Initial password (12+ characters)" minLength={12}
+                        required value={form.password} onChange={handleChange}
+                    />}
 
                     <input
 

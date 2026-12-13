@@ -10,7 +10,7 @@ export const login = asyncHandler(async (req, res) => {
         password,
         role,
         department
-    } = req.body;
+    } = req.body ?? {};
 
     const data = await authService.login(
         employeeId,

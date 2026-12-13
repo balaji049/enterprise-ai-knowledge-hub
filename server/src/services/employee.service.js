@@ -1,3 +1,4 @@
+import ApiError from "../utils/ApiError.js";
 import Employee from "../models/Employee.js";
 import User from "../models/User.js";
 import bcrypt from "bcryptjs";
@@ -155,17 +156,15 @@ export const createEmployee = async (
 
     if (existing) {
 
-        throw new Error("Employee ID already exists");
+        throw new ApiError(409, "Employee ID already exists");
 
     }
 
-    const password = await bcrypt.hash(
-
-        "Employee@123",
-
-        10
-
-    );
+    if (typeof data.password !== "string" || data.password.trim().length < 12 ||
+        Buffer.byteLength(data.password) > 72) {
+        throw new ApiError(400, "Use at least 12 characters and at most 72 bytes for the initial password");
+    }
+    const password = await bcrypt.hash(data.password, 10);
 
     const user = await User.create({
 

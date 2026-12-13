@@ -1,71 +1,21 @@
 import bcrypt from "bcryptjs";
 import User from "../models/User.js";
 import generateToken from "../utils/generateToken.js";
+import ApiError from "../utils/ApiError.js";
 
-export const login = async (
-
-    employeeId,
-
-    password,
-
-    role,
-
-    department
-
-) => {
-
-    const user = await User
-
-        .findOne({
-
-            employeeId
-
-        })
-
-        .populate("department");
-
-    if (!user) {
-
-        throw new Error("Invalid Employee ID");
-
+export async function login(employeeId, password, role, department) {
+    if (![employeeId, password, role, department].every(value =>
+        typeof value === "string" && value.trim())) {
+        throw new ApiError(400, "Employee ID, password, role and department are required");
     }
-
-    const valid = await bcrypt.compare(
-
-        password,
-
-        user.password
-
-    );
-
-    if (!valid) {
-
-        throw new Error("Invalid Password");
-
+    const user = await User.findOne({ employeeId: employeeId.trim() }).populate("department");
+    if (!user?.isActive || !user.department?.code || user.role !== role ||
+        ![user.department.code, user.department.name].some(value =>
+            value?.toUpperCase() === department.trim().toUpperCase()) ||
+        !(await bcrypt.compare(password, user.password))) {
+        throw new ApiError(401, "Invalid sign-in details");
     }
-
-    if (user.role !== role) {
-
-        throw new Error("Invalid Role");
-
-    }
-
-
-
-    if (user.department.code !== department.toUpperCase()) {
-
-    throw new Error("Invalid Department");
-
+    const profile = user.toObject();
+    delete profile.password;
+    return { token: generateToken(user), user: profile };
 }
-
-    const token = generateToken(user);
-
-    return {
-
-        token,
-
-        user
-
-    };
-
-};

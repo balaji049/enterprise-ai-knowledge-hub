@@ -14,7 +14,7 @@ import Analytics from "../../components/landing/Analytics";
 import Footer from "../../components/landing/Footer";
 import DepartmentSelection from "./DepartmentSelection";
 import Login from "./Login";
-import WorkspaceLoader from "./WorkspaceLoader";
+
 
 import RoleSelection from "./RoleSelection";
 
@@ -23,7 +23,7 @@ const PAGES = {
     ROLE: "role",
     DEPARTMENT: "department",
     LOGIN: "login",
-    WORKSPACE: "workspace",
+
 };
 
 export default function Landing() {
@@ -100,43 +100,6 @@ export default function Landing() {
 
 }
 
-    if (page === PAGES.WORKSPACE) {
-
-    return (
-
-        <WorkspaceLoader
-
-            role={role}
-
-            department={department}
-
-            onComplete={() => {
-
-                console.log("Workspace Ready");
-
-                // Later
-
-                // if(role==="employee"){
-
-                //     setPage(PAGES.EMPLOYEE_DASHBOARD);
-
-                // }
-
-                // else{
-
-                //     setPage(PAGES.ADMIN_DASHBOARD);
-
-                // }
-
-            }}
-
-        />
-
-    );
-
-}
-    
-
   return (
     <LandingLayout>
 
@@ -156,7 +119,7 @@ export default function Landing() {
 
       <FeatureGrid />
 
-      <Architecture />
+      <Architecture onGrantAccess={() => setPage(PAGES.ROLE)} />
 
       <Analytics />
 

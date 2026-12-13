@@ -29,7 +29,7 @@ const TECHNOLOGIES = [
   "React",
   "Node.js",
   "MongoDB",
-  "Gemini",
+  "Gemini", "Groq", "ChromaDB",
 ];
 
 export default function Footer() {
@@ -68,7 +68,7 @@ export default function Footer() {
 
               Secure enterprise knowledge retrieval powered by
               Retrieval Augmented Generation, department isolation
-              and Gemini AI.
+              and generation on Groq.
 
             </p>
 

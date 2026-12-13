@@ -99,7 +99,7 @@ export default function PreviewModal({ document, url, onClose, onDownload }) {
 
                         <div>
                             <span className={styles.metaLabel}>Uploaded By</span>
-                            <strong>{document.uploadedBy?.fullName || "IT Admin"}</strong>
+                            <strong>{document.uploadedBy?.fullName || "—"}</strong>
                         </div>
 
                         <div>
@@ -119,12 +119,12 @@ export default function PreviewModal({ document, url, onClose, onDownload }) {
                     <div className={styles.infoGrid}>
                         <div>
                             <Building2 size={16} />
-                            <span>{document.department?.name || "Information Technology"}</span>
+                            <span>{document.department?.name || "Your department"}</span>
                         </div>
 
                         <div>
                             <User size={16} />
-                            <span>{document.uploadedBy?.fullName || "IT Admin"}</span>
+                            <span>{document.uploadedBy?.fullName || "—"}</span>
                         </div>
 
                         <div>

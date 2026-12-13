@@ -132,7 +132,7 @@ export default function DocumentsHome({
 
                     <p>
 
-                        Upload, organize and manage department knowledge.
+                        {canUpload ? 'Upload and manage department documents.' : 'Preview and download your department documents.'}
 
                     </p>
 

@@ -1,8 +1,6 @@
 import {
 
-    FileText,
-
-    BookOpen
+    FileText
 
 } from "lucide-react";
 
@@ -56,7 +54,7 @@ export default function SourceList({
 
                         <span>
 
-                            {(source.score*100).toFixed(0)}%
+                            {Number.isFinite(source.score) ? "Similarity " + source.score.toFixed(2) : ""}
 
                         </span>
 

@@ -19,3 +19,6 @@
     background:#F8FAFC;
 
 }
+.loading { flex: 1; display: grid; place-items: center; color: #334155; }
+.error { background: #fff1f2; padding: 12px 20px; color: #9f1239; }
+.error button { background: none; color: inherit; text-decoration: underline; border: none; cursor: pointer; }

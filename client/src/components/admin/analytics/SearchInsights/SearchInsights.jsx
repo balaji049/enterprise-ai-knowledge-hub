@@ -13,7 +13,6 @@ export default function SearchInsights({
 
 }) {
 
-    console.log("SearchInsights props:", searches);
 
     return (
 
@@ -67,8 +66,6 @@ export default function SearchInsights({
 
                     searches.map((item, index) => {
 
-                        console.log("Item:", item);
-                        console.log("Item.query:", item?.query, typeof item?.query);
 
                         return (
 

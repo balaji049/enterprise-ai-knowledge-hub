@@ -40,7 +40,7 @@ const STEPS = [
     color: "#22C55E",
   },
   {
-    title: "Gemini",
+    title: "Groq",
     subtitle: "Reasoning",
     icon: Sparkles,
     color: "#8B5CF6",
@@ -64,7 +64,7 @@ export default function Workflow() {
         <SectionHeader
           eyebrow="AI Workflow"
           title="How Every AI Request Works"
-          description="Every question follows a secure enterprise workflow. The system verifies department permissions, retrieves only authorized documents, performs semantic search and generates a source-cited answer using Gemini."
+          description="Gemini embeds the question. ChromaDB finds relevant passages for your department, and Groq generates a response."
         />
 
         <div className={styles.timeline}>
@@ -177,16 +177,13 @@ export default function Workflow() {
 
           <h3>
 
-            Enterprise Security Guarantee
+            How retrieval is scoped
 
           </h3>
 
           <p>
 
-            Every request is verified through Role Based Access Control before
-            retrieval begins. The LLM never receives documents outside the
-            authenticated employee's department, ensuring secure,
-            source-cited answers with complete department isolation.
+            The API reads the employee’s department from the signed-in account. ChromaDB uses that department to filter the search before gathering passages.
 
           </p>
 

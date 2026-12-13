@@ -181,7 +181,7 @@ export default function DocumentRow({
 
                     </button>
 
-                    <button
+                    {onDelete && <button
 
                         title="Delete"
 
@@ -197,7 +197,7 @@ export default function DocumentRow({
 
                         <Trash2 size={16} />
 
-                    </button>
+                    </button>}
 
                 </div>
 

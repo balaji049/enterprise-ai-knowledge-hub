@@ -38,7 +38,7 @@ const STATS = [
     color: "#00C2A8",
   },
   {
-    title: "Response Accuracy",
+    title: "Indexed successfully",
     value: "98.7%",
     change: "+2%",
     icon: ShieldCheck,
@@ -56,7 +56,7 @@ const DEPARTMENTS = [
 
 const ACTIVITIES = [
   "HR uploaded Leave Policy.pdf",
-  "Gemini answered Finance query",
+  "Finance employee asked a question",
   "IT indexed Network SOP",
   "Legal updated Compliance Guide",
   "Marketing knowledge synchronized",
@@ -71,9 +71,9 @@ export default function Analytics() {
       <Container size="xl">
 
         <SectionHeader
-          eyebrow="Enterprise Analytics"
-          title="Monitor Your AI Knowledge Platform"
-          description="Track document indexing, AI usage, department adoption and enterprise performance through a unified analytics dashboard."
+          eyebrow="Sample analytics"
+          title="Explore an example dashboard"
+          description="All figures, trends and activity in this preview are illustrative. They do not measure a live deployment."
         />
 
         <div className={styles.statsGrid}>
@@ -212,7 +212,7 @@ export default function Analytics() {
 
             <h3>
 
-              Live Activity
+              Sample activity
 
             </h3>
 
@@ -262,15 +262,13 @@ export default function Analytics() {
 
             <h3>
 
-              Enterprise AI Performance
+              Reading the sample data
 
             </h3>
 
             <p>
 
-              Your AI platform is operating normally with
-              excellent retrieval accuracy, secure department
-              isolation and high document availability.
+              Compare document indexing activity and department usage. These examples use simulated data.
 
             </p>
 

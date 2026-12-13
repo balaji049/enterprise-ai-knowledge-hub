@@ -1,127 +1,32 @@
+import { randomUUID } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 import multer from "multer";
-import path from "path";
-import fs from "fs";
+import ApiError from "../utils/ApiError.js";
 
-const ROOT_UPLOAD = path.join("src", "uploads");
-
-const storage = multer.diskStorage({
-
-    destination: (req, file, callback) => {
-
-        const departmentCode = req.user?.department?.code || "GENERAL";
-
-        const uploadPath = path.join(
-
-            ROOT_UPLOAD,
-
-            departmentCode
-
-        );
-
-        if (!fs.existsSync(uploadPath)) {
-
-            fs.mkdirSync(uploadPath, {
-
-                recursive: true
-
-            });
-
-        }
-
-        callback(
-
-            null,
-
-            uploadPath
-
-        );
-
-    },
-
-    filename: (req, file, callback) => {
-
-        const timestamp = Date.now();
-
-        const safeName = file.originalname
-
-            .replace(/\s+/g, "_")
-
-            .replace(/[^\w.-]/g, "");
-
-        callback(
-
-            null,
-
-            `${timestamp}_${safeName}`
-
-        );
-
-    }
-
-});
-
-const fileFilter = (
-
-    req,
-
-    file,
-
-    callback
-
-) => {
-
-    const allowedTypes = [
-
-        "application/pdf",
-
-        "application/msword",
-
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-
-    ];
-
-    if (
-
-        allowedTypes.includes(file.mimetype)
-
-    ) {
-
-        callback(
-
-            null,
-
-            true
-
-        );
-
-    } else {
-
-        callback(
-
-            new Error(
-
-                "Only PDF, DOC and DOCX files are allowed."
-
-            )
-
-        );
-
-    }
-
+const types = {
+    ".pdf": "application/pdf",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 };
 
-const upload = multer({
-
-    storage,
-
-    fileFilter,
-
-    limits: {
-
-        fileSize: 20 * 1024 * 1024
-
+const storage = multer.diskStorage({
+    destination(req, file, callback) {
+        const folder = path.join("src", "uploads", String(req.user.department._id));
+        fs.mkdir(folder, { recursive: true }, error => callback(error, folder));
+    },
+    filename(req, file, callback) {
+        callback(null, randomUUID() + path.extname(file.originalname).toLowerCase());
     }
-
 });
 
-export default upload;
+export default multer({
+    storage,
+    fileFilter(req, file, callback) {
+        const extension = path.extname(file.originalname).toLowerCase();
+        if (types[extension] !== file.mimetype) {
+            return callback(new ApiError(415, "Only PDF and DOCX files are supported"));
+        }
+        callback(null, true);
+    },
+    limits: { fileSize: 20 * 1024 * 1024 }
+});

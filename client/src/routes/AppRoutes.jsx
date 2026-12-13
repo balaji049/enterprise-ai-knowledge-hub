@@ -59,7 +59,7 @@ export default function AppRoutes() {
 
                 element={
 
-                    <ProtectedRoute>
+                    <ProtectedRoute adminOnly>
 
                         <AdminLayoutPage />
 

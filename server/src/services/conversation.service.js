@@ -1,109 +1,24 @@
+import { isObjectIdOrHexString } from "mongoose";
 import Conversation from "../models/Conversation.js";
 import Message from "../models/Message.js";
+import ApiError from "../utils/ApiError.js";
 
-export const createConversation = async (
+const scope = user => ({ employee: user._id, department: user.department._id });
 
-    employee,
-    department
+export const createConversation = (employee, department) =>
+    Conversation.create({ employee, department, title: "New Chat" });
 
-) => {
+export const getConversations = user =>
+    Conversation.find(scope(user)).sort({ lastMessageAt: -1, _id: -1 });
 
-    return await Conversation.create({
+export async function requireConversation(id, user) {
+    if (!isObjectIdOrHexString(id)) throw new ApiError(400, "Invalid conversation ID");
+    const conversation = await Conversation.findOne({ _id: id, ...scope(user) });
+    if (!conversation) throw new ApiError(404, "Conversation not found");
+    return conversation;
+}
 
-        employee,
-
-        department,
-
-        title: "New Chat"
-
-    });
-
-};
-
-export const getConversations = async (
-
-    employee
-
-) => {
-
-    return await Conversation
-
-        .find({
-
-            employee
-
-        })
-
-        .sort({
-
-            lastMessageAt: -1
-
-        });
-
-};
-
-export const getConversation = async (
-
-    id
-
-) => {
-
-    return await Conversation.findById(id);
-
-};
-
-export const getMessages = async (
-
-    conversationId
-
-) => {
-
-    return await Message
-
-        .find({
-
-            conversation: conversationId
-
-        })
-
-        .sort({
-
-            createdAt: 1
-
-        });
-
-};
-
-export const saveMessage = async (
-
-    data
-
-) => {
-
-    return await Message.create(data);
-
-};
-
-export const updateConversation = async (
-
-    id,
-
-    data
-
-) => {
-
-    return await Conversation.findByIdAndUpdate(
-
-        id,
-
-        data,
-
-        {
-
-            new: true
-
-        }
-
-    );
-
-};
+export async function getMessages(id, user) {
+    await requireConversation(id, user);
+    return Message.find({ conversation: id }).sort({ createdAt: 1, _id: 1 });
+}

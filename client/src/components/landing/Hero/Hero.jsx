@@ -19,7 +19,7 @@ const pipeline = [
     color: "#2563EB",
   },
   {
-    title: "OCR",
+    title: "Extract",
     icon: ScanSearch,
     color: "#0EA5E9",
   },
@@ -39,7 +39,7 @@ const pipeline = [
     color: "#10B981",
   },
   {
-    title: "Gemini",
+    title: "Groq",
     icon: BrainCircuit,
     color: "#8B5CF6",
   },
