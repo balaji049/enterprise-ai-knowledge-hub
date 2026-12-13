@@ -6,7 +6,7 @@ import Department from "../src/models/Department.js";
 
 import { users } from "./seedData.js";
 
-export async function seedUsers(departmentMap) {
+export async function seedUsers(departmentMap, password) {
 
     console.log("\n🌱 Seeding Users...\n");
 
@@ -48,7 +48,7 @@ export async function seedUsers(departmentMap) {
         }
 
         const hashedPassword = await bcrypt.hash(
-            userData.password,
+            password,
             10
         );
 

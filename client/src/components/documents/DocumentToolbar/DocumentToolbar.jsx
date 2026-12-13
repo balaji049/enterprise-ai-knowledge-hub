@@ -89,7 +89,7 @@ export default function DocumentToolbar({
 
             {/* Department */}
 
-            <div className={styles.selectBox}>
+            {department !== undefined && <div className={styles.selectBox}>
 
                 <Building2 size={18}/>
 
@@ -131,11 +131,11 @@ export default function DocumentToolbar({
 
                 </select>
 
-            </div>
+            </div>}
 
             {/* Category */}
 
-            <div className={styles.selectBox}>
+            {category !== undefined && <div className={styles.selectBox}>
 
                 <FolderOpen size={18}/>
 
@@ -177,7 +177,7 @@ export default function DocumentToolbar({
 
                 </select>
 
-            </div>
+            </div>}
 
             {/* Refresh */}
 

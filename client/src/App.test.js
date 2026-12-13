@@ -95,3 +95,18 @@ test("history failure provides a retry", async () => {
     expect(await screen.findByText("Welcome to Enterprise AI")).toBeVisible();
     expect(history.getConversations).toHaveBeenCalledTimes(2);
 });
+
+test("a dashboard link opens the requested conversation from the signed-in list", async () => {
+    window.history.replaceState(null, "", "/employee/chat?conversation=older");
+    history.getConversations.mockResolvedValue([
+        { _id: "first", title: "Newest" }, { _id: "older", title: "Previous topic" }
+    ]);
+    history.getMessages.mockResolvedValue([{ role: "user", content: "The earlier question" }]);
+    try {
+        openChat();
+        expect(await screen.findByText("The earlier question")).toBeVisible();
+        expect(history.getMessages).toHaveBeenCalledWith("older");
+    } finally {
+        window.history.replaceState(null, "", "/");
+    }
+});

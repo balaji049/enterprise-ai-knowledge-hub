@@ -44,20 +44,6 @@ export const departments = [
 export const users = [
 
     // ==========================
-    // SUPER ADMIN
-    // ==========================
-
-    {
-        employeeId: "SUPER001",
-        fullName: "Super Admin",
-        email: "superadmin@enterpriseai.com",
-        password: "Super@123",
-        role: "super_admin",
-        designation: "Super Administrator",
-        department: null
-    },
-
-    // ==========================
     // HR
     // ==========================
 
@@ -65,7 +51,6 @@ export const users = [
         employeeId: "HRADM001",
         fullName: "HR Admin",
         email: "hr.admin@enterpriseai.com",
-        password: "Admin@123",
         role: "admin",
         department: "HR",
         designation: "HR Manager"
@@ -74,7 +59,6 @@ export const users = [
         employeeId: "HREMP001",
         fullName: "HR Employee",
         email: "hr.employee@enterpriseai.com",
-        password: "Employee@123",
         role: "employee",
         department: "HR",
         designation: "HR Executive"
@@ -88,7 +72,6 @@ export const users = [
         employeeId: "ITADM001",
         fullName: "IT Admin",
         email: "it.admin@enterpriseai.com",
-        password: "Admin@123",
         role: "admin",
         department: "IT",
         designation: "IT Manager"
@@ -97,7 +80,6 @@ export const users = [
         employeeId: "ITEMP001",
         fullName: "IT Employee",
         email: "it.employee@enterpriseai.com",
-        password: "Employee@123",
         role: "employee",
         department: "IT",
         designation: "Software Engineer"
@@ -111,7 +93,6 @@ export const users = [
         employeeId: "FINADM001",
         fullName: "Finance Admin",
         email: "finance.admin@enterpriseai.com",
-        password: "Admin@123",
         role: "admin",
         department: "FIN",
         designation: "Finance Manager"
@@ -120,7 +101,6 @@ export const users = [
         employeeId: "FINEMP001",
         fullName: "Finance Employee",
         email: "finance.employee@enterpriseai.com",
-        password: "Employee@123",
         role: "employee",
         department: "FIN",
         designation: "Accountant"
@@ -134,7 +114,6 @@ export const users = [
         employeeId: "MKTADM001",
         fullName: "Marketing Admin",
         email: "marketing.admin@enterpriseai.com",
-        password: "Admin@123",
         role: "admin",
         department: "Marketing",
         designation: "Marketing Manager"
@@ -143,7 +122,6 @@ export const users = [
         employeeId: "MKTEMP001",
         fullName: "Marketing Employee",
         email: "marketing.employee@enterpriseai.com",
-        password: "Employee@123",
         role: "employee",
         department: "Marketing",
         designation: "Marketing Executive"
@@ -157,7 +135,6 @@ export const users = [
         employeeId: "OPSADM001",
         fullName: "Operations Admin",
         email: "operations.admin@enterpriseai.com",
-        password: "Admin@123",
         role: "admin",
         department: "Operations",
         designation: "Operations Manager"
@@ -166,7 +143,6 @@ export const users = [
         employeeId: "OPSEMP001",
         fullName: "Operations Employee",
         email: "operations.employee@enterpriseai.com",
-        password: "Employee@123",
         role: "employee",
         department: "Operations",
         designation: "Operations Executive"
@@ -180,7 +156,6 @@ export const users = [
         employeeId: "LEGADM001",
         fullName: "Legal Admin",
         email: "legal.admin@enterpriseai.com",
-        password: "Admin@123",
         role: "admin",
         department: "Legal",
         designation: "Legal Manager"
@@ -189,7 +164,6 @@ export const users = [
         employeeId: "LEGEMP001",
         fullName: "Legal Employee",
         email: "legal.employee@enterpriseai.com",
-        password: "Employee@123",
         role: "employee",
         department: "Legal",
         designation: "Legal Advisor"
@@ -203,7 +177,6 @@ export const users = [
         employeeId: "CMPADM001",
         fullName: "Compliance Admin",
         email: "compliance.admin@enterpriseai.com",
-        password: "Admin@123",
         role: "admin",
         department: "Compliance",
         designation: "Compliance Manager"
@@ -212,7 +185,6 @@ export const users = [
         employeeId: "CMPEMP001",
         fullName: "Compliance Employee",
         email: "compliance.employee@enterpriseai.com",
-        password: "Employee@123",
         role: "employee",
         department: "Compliance",
         designation: "Compliance Officer"
@@ -226,7 +198,6 @@ export const users = [
         employeeId: "SUPADM001",
         fullName: "Support Admin",
         email: "support.admin@enterpriseai.com",
-        password: "Admin@123",
         role: "admin",
         department: "Support",
         designation: "Support Manager"
@@ -235,7 +206,6 @@ export const users = [
         employeeId: "SUPEMP001",
         fullName: "Support Employee",
         email: "support.employee@enterpriseai.com",
-        password: "Employee@123",
         role: "employee",
         department: "Support",
         designation: "Support Engineer"

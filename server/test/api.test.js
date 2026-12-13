@@ -164,3 +164,40 @@ for (const chunks of [0, 3]) {
         assert.equal(activity.mock.callCount(), 1);
     });
 }
+
+test("a dashboard only counts and lists conversations in the active account", async t => {
+    const list = () => ({
+        populate() { return this; },
+        sort() { return this; },
+        limit: async () => []
+    });
+    t.mock.method(Document, "countDocuments", async () => 0);
+    t.mock.method(Document, "find", list);
+    t.mock.method(ActivityLog, "find", list);
+    const count = t.mock.method(Conversation, "countDocuments", async () => 1);
+    const find = t.mock.method(Conversation, "find", list);
+    const result = await request("/api/employee/dashboard");
+    assert.equal(result.status, 200);
+    for (const query of [count, find]) {
+        assert.deepEqual(query.mock.calls[0].arguments[0], { employee: employeeId, department: departmentId });
+    }
+});
+
+test("creating an employee requires an explicit initial password", async t => {
+    user.role = "admin";
+    t.mock.method(User, "findOne", async () => null);
+    const create = t.mock.method(User, "create", async () => {});
+    const result = await request("/api/employees", { employeeId: "SAMPLE2" });
+    assert.equal(result.status, 400);
+    assert.equal(create.mock.callCount(), 0);
+});
+
+test("downloading a missing department document reports a scoped 404", async t => {
+    const query = t.mock.method(Document, "findOne", () => ({
+        populate() { return this; }, then(resolve) { resolve(null); }
+    }));
+    const result = await request("/api/documents/" + conversationId + "/download");
+    assert.equal(result.status, 404);
+    assert.deepEqual(query.mock.calls[0].arguments[0], { _id: conversationId, department: departmentId });
+    assert.equal(events.mock.callCount(), 0);
+});

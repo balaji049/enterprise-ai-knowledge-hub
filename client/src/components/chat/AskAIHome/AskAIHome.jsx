@@ -35,7 +35,8 @@ function Workspace({ department }) {
                 const items = await history.getConversations();
                 if (!active) return;
                 setConversations(items);
-                const id = items[0]?._id;
+                const requested = new URLSearchParams(window.location.search).get("conversation");
+                const id = items.find(item => item._id === requested)?._id || items[0]?._id;
                 if (id) {
                     const records = await history.getMessages(id);
                     if (!active) return;

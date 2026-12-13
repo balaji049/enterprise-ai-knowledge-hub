@@ -1,272 +1,83 @@
 # Enterprise AI Knowledge Hub
 
-Enterprise AI Knowledge Hub is a web app that lets people in an organization ask questions about their company documents in plain English and get answers based on what those documents actually say.
+An employee can ask a question about an uploaded policy and open the source document to check the answer. The app uses retrieval-augmented generation (RAG) to search passages within the employee’s department. Administrators manage files and employee accounts.
 
-Admins upload files like policies, guidelines, and manuals. The app breaks them into searchable pieces, and when someone asks a question, it finds the most relevant pieces and hands them to a language model to write the answer. Because the answer comes from the company's own documents, it is far more useful than a generic chatbot reply.
+[Hosted demo](https://enterprise-ai-knowledge-hub-client.onrender.com) · [Source](https://github.com/balaji049/enterprise-ai-knowledge-hub) · [Retrieval benchmark](python-ai/benchmark.py)
 
-Live demo: https://enterprise-ai-knowledge-hub-client.onrender.com
-Source code: https://github.com/balaji049/enterprise-ai-knowledge-hub
----
+The hosted demo can run a different revision. Use the local setup below to reproduce this branch. Only use synthetic or approved material. Passage text goes to external AI providers.
 
-## Why I built it
+## How a question becomes an answer
 
-In most organizations, the answer to a simple question like "what is the leave policy?" sits somewhere inside a long document that nobody wants to open. Keyword search helps a little, but it only matches exact words and misses the meaning behind a question. A general AI assistant is not the fix either, since it knows nothing about internal documents and can confidently make things up.
+1. React sends a question and conversation ID to Express. The API verifies the signed session and reloads the current employee from MongoDB. It checks both employee and department before reading a conversation.
+2. FastAPI embeds the question using Gemini `gemini-embedding-001`. Chroma searches up to five chunks with cosine distance and a department metadata filter.
+3. Groq serves `openai/gpt-oss-120b` through an OpenAI-compatible client. The prompt includes the retrieved excerpts. An empty retrieval skips generation.
+4. The API stores the question and answer after generation succeeds. The UI shows the source names, page numbers and similarity scores. These are retrieval results. They do not prove that every sentence is supported.
 
-This project tries to fix both problems by using Retrieval-Augmented Generation (RAG). The model only answers after it has been shown the relevant parts of the company's own files.
+Admins upload text-based PDFs or DOCX files up to 20 MB. PyMuPDF extracts PDF text with page numbers. Python-docx reads paragraphs as one logical page. The splitter uses up to 1,200 characters per passage and 200 characters of overlap within a page. Scanned images need OCR outside this app. Deleting a file through Express requests removal of its department-scoped vectors before removing the upload and database record.
 
----
+## Run locally with Docker Compose
 
-## Features
+Use Docker Compose v2. From the root of a checkout of this branch, copy the template.
 
-**Login and access control**
-Users sign in with JWT-based authentication, and passwords are hashed with bcrypt. Routes are protected on the backend, and what a person can see depends on their role and department.
-
-**Employee management**
-Department admins can add, view, update, and delete employee records for their department.
-
-**Document management**
-Admins can upload documents, view them, delete them, and tie each one to a department. Each document is indexed after upload so it becomes searchable.
-
-**Ask AI**
-Users type a question, and the system finds relevant document chunks, sends them to the language model, and returns an answer along with source information when it is available. Conversations and their messages are saved, so past chats can be opened again.
-
-**Department-based knowledge**
-Documents belong to departments, and retrieval is filtered by department on the server side. This matters because filtering only in the frontend would not be real access control.
-
-**Dashboard**
-A simple overview page for admins with employee and document information.
-
----
-
-## Tech stack
-
-| Area | Tools |
-|------|-------|
-| Frontend | React, React Router, Axios, CSS Modules, Lucide React |
-| Backend | Node.js, Express |
-| Application database | MongoDB with Mongoose |
-| Auth | JWT, bcrypt |
-| AI service | Python, FastAPI |
-| Vector database | ChromaDB |
-| Embedding model | BAAI/bge-small-en-v1.5 (Sentence Transformers) |
-| LLM | Groq API, called through the OpenAI Python SDK |
-
----
-
-## How it works
-
-The project is split into three parts that talk to each other.
-
-1. **React client** handles the interface: login, dashboard, employees, documents, and the Ask AI page.
-2. **Node and Express server** handles REST APIs, authentication, authorization, and MongoDB. It is also the only thing that talks to the AI service, so the frontend never calls it directly.
-3. **Python FastAPI service** handles everything related to AI: reading documents, chunking, embeddings, searching ChromaDB, and calling the language model.
-
-MongoDB and ChromaDB each do a different job. MongoDB stores the normal app data: users, employees, departments, document records, conversations, and messages. ChromaDB stores the embeddings, the text chunks, and metadata like department, document name, and page number, so the app can search by meaning.
-
-### What happens when a document is uploaded
-
-1. An admin uploads a file from the Documents page.
-2. The Node server receives it and saves the document record in MongoDB.
-3. The Python service extracts the text and cleans it up.
-4. The text is split into smaller chunks.
-5. Each chunk is turned into an embedding with the Sentence Transformers model.
-6. The embeddings and metadata are stored in ChromaDB.
-7. Once indexing finishes, the document can be searched.
-
-Chunking is what makes answers precise. Searching small sections means the model sees the relevant paragraph and not an entire document.
-
-### What happens when someone asks a question
-
-1. The user sends a question from the Ask AI page.
-2. The Node server checks the user and their department.
-3. The question and department are forwarded to the Python service.
-4. The question is converted into an embedding.
-5. ChromaDB returns the most similar chunks for that department.
-6. Those chunks and the question are sent to the Groq API.
-7. The model writes an answer using only that context.
-8. The server saves the question and answer, then returns them to the frontend with the sources.
-
----
-
-## Roles
-
-**Department Admin**
-Manages employees and documents for their own department, uses the AI assistant, and can see the dashboard and settings available to them.
-
-**Employee**
-Asks questions through the assistant, reads the answers, and can open earlier conversations. Employees only get answers from documents their department is allowed to see.
-
-A Super Admin role for managing several departments at once is planned for later and is not part of the current version.
-
----
-
-## API overview
-
-| Route | What it does |
-|-------|--------------|
-| `/api/auth` | Login and authentication |
-| `/api/dashboard` | Dashboard data |
-| `/api/documents` | Document upload and management |
-| `/api/employees` | Employee management |
-| `/api/departments` | Department information |
-| `/api/chat` | Ask AI questions |
-| `/api/health` | Simple health check |
-
-Example request to the chat endpoint:
-
-```http
-POST /api/chat
+```sh
+cp .env.example .env
 ```
 
-```json
-{
-  "conversationId": "CONVERSATION_ID",
-  "question": "What is the leave policy?"
-}
+Set a unique random `JWT_SECRET` and a local-only `DEMO_PASSWORD` of 12 or more characters and up to 72 bytes. Use separate values. Set `GEMINI_API_KEY` for indexing and retrieval and `GROQ_API_KEY` for generation. You can run the tests and offline benchmark without either provider key.
+
+```sh
+docker compose up --build -d --wait
+docker compose run --rm seed
 ```
 
-The response contains the generated answer and a list of sources. The server picks up the user's department from their login, so the client never has to send it.
+Open [localhost:3000](http://localhost:3000). Look up a demo employee ID and role in [the fixtures](server/scripts/seedData.js). Select that role and department and use the local password. The seeder creates missing accounts and skips existing IDs. Changing the environment file does not update an existing password. Never seed a production database.
 
----
+For a quick walkthrough, upload a synthetic HR policy with a unique sentence as an HR admin. Ask about it as an HR employee and check the cited page. Repeat as an IT employee and verify the HR file is absent from the sources. Delete the file as an HR admin and run a fresh query. Existing chat history retains previous answers.
 
-## Project structure
+The browser talks to Express on [localhost:5000](http://localhost:5000/api/health). MongoDB and FastAPI stay on the Compose network. The internal FastAPI service trusts Express to supply a department and must remain private. Named volumes hold uploads, MongoDB data and Chroma. Run `docker compose down` to stop services and keep the data.
 
-```
-enterprise-ai-knowledge-hub/
-  client/       React frontend
-  server/       Node and Express backend
-  python-ai/    FastAPI service, embeddings, ChromaDB
-  README.md
-```
+## Run without Docker
 
----
+Use Node.js 24, Python 3.12 and MongoDB. Run each service in a separate terminal. Copy only the required variables into the service-specific files or export them in the shell.
 
-## Running it locally
+| Directory | Environment | Commands |
+| --- | --- | --- |
+| `python-ai` | Set `GEMINI_API_KEY` and `GROQ_API_KEY` in `.env`. `VECTOR_DB` defaults to `./vector_db`. | Activate a virtual environment, then run `python -m pip install -r requirements.txt` and `python -m uvicorn app.main:app --port 8000`. |
+| `server` | Set `MONGODB_URI` and `JWT_SECRET` in `.env`. For demos set `DEMO_PASSWORD`. `AI_SERVICE_URL` defaults to `http://localhost:8000/api`. | Run `npm ci`, optionally `npm run seed` on an isolated local database, then `npm start`. |
+| `client` | `REACT_APP_API_URL` defaults to `http://localhost:5000/api`. | Run `npm ci` and `npm start`. |
 
-You will need Node.js, npm, Python 3.10 or newer, Git, a MongoDB connection (a free Atlas cluster is enough), and a Groq API key. You will run three things in three terminals.
+The API defaults to port 5000. Set `PORT` and `CLIENT_URL` in the server environment if using different ports or a different client origin. Never place provider keys in the browser build.
 
-**1. Clone the repository**
+## Tests and measurements
 
-```bash
-git clone https://github.com/balaji049/enterprise-ai-knowledge-hub.git
-cd enterprise-ai-knowledge-hub
-```
+Run the following commands from the repository root after installing dependencies and activating the Python environment.
 
-**2. Start the Python AI service**
-
-```bash
-cd python-ai
-python -m venv venv
+```sh
+(cd client && CI=true npm test -- --watchAll=false --runInBand && npm run build)
+(cd server && npm test)
+(cd python-ai && python -m unittest discover -s tests -v)
+(cd python-ai && python benchmark.py --repeats 3)
 ```
 
-Activate the environment. On Windows:
+- React tests use simulated API responses to check department labels, citations, history and retries.
+- Node tests use local HTTP requests with simulated database and provider calls. They cover sign-in, authorization, ownership, input validation, upload outcomes and upstream errors.
+- Python tests exercise FastAPI, PDF and DOCX parsing, chunk boundaries and an isolated Chroma index with simulated embeddings and generation.
 
-```bash
-venv\Scripts\activate
-```
+The [benchmark](python-ai/benchmark.py) creates 20 synthetic DOCX files covering the same 10 topics in HR and IT. Each of the 20 questions has one expected file. Three passes issue 60 requests. A new temporary index is created for every run.
 
-On Linux or macOS:
+| Output | Meaning |
+| --- | --- |
+| `hit_at_1`, `hit_at_5` | Fraction of questions with the expected document in the first result or first five results |
+| `wrong_department_sources` | Number of returned sources belonging to another department |
+| `p50_ms`, `p95_ms` | Nearest-rank latency of in-process FastAPI chat requests including retrieval, excluding indexing, Express and browser network time |
+| `top_1_misses` | Expected file and returned ranking for each missed first result |
 
-```bash
-source venv/bin/activate
-```
+By default the script uses deterministic token counts and a fixed generation response. This checks the retrieval pipeline and department filtering. Results cannot establish production latency, semantic accuracy or answer quality. The test exits unsuccessfully on a department mismatch or an offline first-result regression.
 
-Then install and run:
+For a separate provider-backed run, execute `python benchmark.py --live` from `python-ai` with both keys set. This sends synthetic inputs to Gemini and Groq and may incur charges. Score answer correctness separately with a reviewed set of questions and expected supporting passages.
 
-```bash
-pip install -r requirements.txt
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
-```
+## Engineering limits
 
-Create a `.env` file inside `python-ai`:
+Indexing is synchronous. A provider timeout can require manual cleanup or a new upload. MongoDB, the filesystem and Chroma do not share a transaction. A production deployment would need reconciliation after partial failures, stronger session management and a retention policy for chat history. The landing page labels example analytics as simulated.
 
-```
-GROQ_API_KEY=your_groq_api_key
-```
-
-**3. Start the backend**
-
-```bash
-cd server
-npm install
-npm run dev
-```
-
-Create a `.env` file inside `server`:
-
-```
-PORT=5000
-MONGODB_URI=your_mongodb_connection_string
-JWT_SECRET=any_long_random_string
-PYTHON_AI_URL=http://127.0.0.1:8000
-```
-
-**4. Start the frontend**
-
-```bash
-cd client
-npm install
-npm start
-```
-
-If the client uses Vite, run `npm run dev` instead. The frontend expects the backend API at `http://localhost:5000/api`, which you can change in the API config file.
-
-Keep all `.env` files out of Git.
-
----
-
-## Security notes
-
-- Passwords are hashed with bcrypt and never stored as plain text.
-- Routes are protected with JWT and role checks.
-- Department filtering happens on the backend and in the retrieval step, not only in the UI.
-- API keys and secrets live in environment variables.
-- Requests are validated on the server.
-
----
-
-## Limitations
-
-- Answer quality depends on how good the uploaded documents are and how well retrieval finds the right chunks.
-- Scanned documents need OCR, which is not supported yet.
-- Responses depend on the Groq API, so speed and cost depend on that service.
-- Very large document collections will need more storage and a scaled vector database setup.
-- Complex or vague questions may need further tuning of chunking and retrieval.
-
----
-
-## Ideas for later
-
-- Super Admin dashboard for managing multiple departments
-- Hybrid search that combines semantic and keyword matching
-- A reranking step to improve retrieval accuracy
-- Support for more file types and OCR for scanned files
-- Multilingual question answering
-- Better citations with highlighted source text
-- Usage analytics and audit logs
-- Fine-grained permissions for individual documents
-
----
-
-## References
-
-1. React: https://react.dev/
-2. Node.js: https://nodejs.org/docs/
-3. Express: https://expressjs.com/
-4. MongoDB: https://www.mongodb.com/docs/
-5. FastAPI: https://fastapi.tiangolo.com/
-6. ChromaDB: https://docs.trychroma.com/
-7. Sentence Transformers: https://sbert.net/
-8. Groq: https://console.groq.com/docs
-9. Original RAG paper: https://arxiv.org/abs/2005.11401
-
----
-
-## Author
-
-Balaji Bhairwad
-GitHub: https://github.com/balaji049
-LinkedIn: https://linkedin.com/in/balaji-bhairwad/
-Email: 049balaji@gmail.com
-
-Built as a B.Tech final-year major project.
+Built by [Balaji Bhairwad](https://github.com/balaji049).

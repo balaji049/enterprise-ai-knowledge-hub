@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 
 import {
     MessageSquare,
-    Upload,
+    Settings,
     BookOpen,
     History,
     ArrowRight
@@ -20,10 +20,10 @@ const actions = [
     },
 
     {
-        id: "upload",
-        title: "Upload Document",
-        description: "Upload files to your department workspace.",
-        icon: Upload
+        id: "settings",
+        title: "Settings",
+        description: "Open your account preferences.",
+        icon: Settings
     },
 
     {
@@ -34,9 +34,9 @@ const actions = [
     },
 
     {
-        id: "recent",
+        id: "documents",
         title: "Recent Files",
-        description: "View your recently accessed documents.",
+        description: "View the latest department documents.",
         icon: History
     }
 

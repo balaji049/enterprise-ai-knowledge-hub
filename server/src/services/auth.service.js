@@ -10,7 +10,8 @@ export async function login(employeeId, password, role, department) {
     }
     const user = await User.findOne({ employeeId: employeeId.trim() }).populate("department");
     if (!user?.isActive || !user.department?.code || user.role !== role ||
-        user.department.code !== department.trim().toUpperCase() ||
+        ![user.department.code, user.department.name].some(value =>
+            value?.toUpperCase() === department.trim().toUpperCase()) ||
         !(await bcrypt.compare(password, user.password))) {
         throw new ApiError(401, "Invalid sign-in details");
     }
